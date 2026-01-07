@@ -1,26 +1,48 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kasir Jaya Sentosa Digital</title>
 <style>
-  body { font-family: Arial, sans-serif; background: #f2f2f2; margin: 0; padding: 0; }
-  header { background: #0078D7; color: white; text-align: center; padding: 10px 0; }
-  main { display: flex; justify-content: space-around; padding: 20px; flex-wrap: wrap; }
-  section { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); width: 45%; min-width: 320px; }
-  input, button { padding: 8px; margin: 5px 0; width: 100%; }
-  button { background: #0078D7; color: white; border: none; cursor: pointer; }
-  button:hover { background: #005fa3; }
-  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-  th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
-  th { background: #0078D7; color: white; }
-  #struk { background: white; width: 300px; padding: 10px; margin: 20px auto; font-family: monospace; }
-  @media print {
-    body * { visibility: hidden; }
-    #struk, #struk * { visibility: visible; }
-    #struk { position: absolute; left: 0; top: 0; width: 80mm; }
-  }
+body { font-family: Arial, sans-serif; background: #f2f2f2; margin: 0; padding: 0; }
+header { background: #0078D7; color: white; text-align: center; padding: 10px; }
+main { display: flex; flex-wrap: wrap; justify-content: space-around; padding: 20px; }
+section { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); width: 45%; min-width: 320px; }
+input, button { width: 100%; margin: 5px 0; padding: 8px; box-sizing: border-box; }
+button { background: #0078D7; color: white; border: none; cursor: pointer; font-weight: bold; }
+button:hover { background: #005fa3; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+th, td { border: 1px solid #ddd; padding: 6px; text-align: center; }
+th { background: #0078D7; color: white; }
+
+#strukContainer {
+  width: 80mm;
+  margin: 20px auto;
+  background: white;
+  font-family: "Courier New", monospace;
+  font-size: 12px;
+  padding: 10px;
+  border: 1px solid #ccc;
+  display: none;
+  color: #000;
+}
+
+#strukContainer h2, #strukContainer h3, #strukContainer p {
+  margin: 2px 0;
+  text-align: center;
+}
+
+#strukContainer hr {
+  border: none;
+  border-top: 1px dashed #000;
+}
+
+@media print {
+  body * { visibility: hidden; }
+  #strukContainer, #strukContainer * { visibility: visible; }
+  #strukContainer { position: absolute; left: 0; top: 0; width: 80mm; }
+}
 </style>
 </head>
 <body>
@@ -32,11 +54,11 @@
 <main>
   <section>
     <h2>Informasi Toko</h2>
-    <input id="namaToko" placeholder="Nama Toko" value="Jaya Sentosa Digital">
-    <input id="jenisUsaha" placeholder="Jenis Usaha" value="Toko Retail">
-    <input id="alamatToko" placeholder="Alamat Toko" value="Jl. Merdeka No.1, Jakarta">
-    <input id="teleponToko" placeholder="Nomor Telepon" value="0812-3456-7890">
-    <input id="admin" placeholder="Nama Admin" value="Admin 1">
+    <input id="namaToko" value="Jaya Sentosa Digital">
+    <input id="jenisUsaha" value="Toko Retail">
+    <input id="alamatToko" value="Jl. Merdeka No.1, Jakarta">
+    <input id="teleponToko" value="0812-3456-7890">
+    <input id="admin" value="Admin 1">
   </section>
 
   <section>
@@ -44,23 +66,23 @@
     <input id="namaProduk" placeholder="Nama Produk">
     <input id="hargaProduk" type="number" placeholder="Harga (Rp)">
     <input id="jumlahProduk" type="number" placeholder="Jumlah">
-    <button onclick="tambahProduk()">Tambah ke Daftar</button>
+    <button onclick="tambahProduk()">Tambah Produk</button>
   </section>
 </main>
 
 <section style="margin:20px;">
   <h2>Daftar Belanja</h2>
   <table id="tabelProduk">
-    <tr><th>Nama Produk</th><th>Harga</th><th>Qty</th><th>Subtotal</th></tr>
+    <tr><th>Produk</th><th>Harga</th><th>Qty</th><th>Subtotal</th></tr>
   </table>
   <h3 id="total">Total: Rp 0</h3>
   <input id="bayar" type="number" placeholder="Uang Pembayaran">
   <button onclick="hitungKembalian()">Hitung Kembalian</button>
   <h3 id="kembalian"></h3>
-  <button onclick="cetakStruk()">Cetak / Simpan PDF</button>
+  <button onclick="cetakStruk()">🧾 Cetak / Simpan PDF</button>
 </section>
 
-<div id="struk" style="display:none;"></div>
+<div id="strukContainer"></div>
 
 <script>
 let total = 0;
@@ -98,9 +120,9 @@ function hitungKembalian() {
 
 function cetakStruk() {
   const t = new Date();
-  const strukDiv = document.getElementById('struk');
-  strukDiv.style.display = 'block';
-  
+  const struk = document.getElementById('strukContainer');
+  struk.style.display = 'block';
+
   const toko = {
     nama: document.getElementById('namaToko').value,
     jenis: document.getElementById('jenisUsaha').value,
@@ -110,29 +132,29 @@ function cetakStruk() {
   };
 
   let html = `
-    <div style="text-align:center;">
-      <h3>${toko.nama}</h3>
-      <small>${toko.jenis}<br>${toko.alamat}<br>Telp: ${toko.telp}</small>
-      <hr>
-      <small>Tanggal: ${t.toLocaleDateString()} ${t.toLocaleTimeString()}<br>Admin: ${toko.admin}</small>
-      <hr>
-    </div>
-    <table style="width:100%; font-size:12px;">
-      <tr><th>Produk</th><th>Qty</th><th>Harga</th><th>Sub</th></tr>`;
+    <h2>${toko.nama}</h2>
+    <p>${toko.jenis}</p>
+    <p>${toko.alamat}</p>
+    <p>Telp: ${toko.telp}</p>
+    <hr>
+    <p>Tanggal: ${t.toLocaleDateString()} ${t.toLocaleTimeString()}</p>
+    <p>Kasir: ${toko.admin}</p>
+    <hr>
+    <pre>Nama Barang        Qty   Harga    Sub</pre>
+    ================================
+  `;
   daftar.forEach(p => {
-    html += `<tr>
-      <td>${p.nama}</td>
-      <td>${p.qty}</td>
-      <td>${p.harga.toLocaleString()}</td>
-      <td>${p.subtotal.toLocaleString()}</td>
-    </tr>`;
+    html += `<pre>${p.nama.padEnd(15)} ${String(p.qty).padStart(3)}  ${p.harga.toLocaleString().padStart(7)}  ${p.subtotal.toLocaleString().padStart(7)}</pre>`;
   });
-  html += `</table><hr>
-    <b>Total: Rp ${total.toLocaleString()}</b><br>
-    <small>Terima kasih telah berbelanja!</small>
+  html += `================================
+  <pre>Total:              Rp ${total.toLocaleString()}</pre>
+  <hr>
+  <p>Terima kasih telah berbelanja di</p>
+  <h3>${toko.nama}</h3>
+  <p>*** Barang yang sudah dibeli ***<br>*** Tidak dapat dikembalikan ***</p>
   `;
   
-  strukDiv.innerHTML = html;
+  struk.innerHTML = html;
   window.print();
 }
 </script>

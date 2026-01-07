@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kasir Jaya Sentosa Digital</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f2f2f2; margin: 0; padding: 0; }
+  header { background: #0078D7; color: white; text-align: center; padding: 10px 0; }
+  main { display: flex; justify-content: space-around; padding: 20px; flex-wrap: wrap; }
+  section { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); width: 45%; min-width: 320px; }
+  input, button { padding: 8px; margin: 5px 0; width: 100%; }
+  button { background: #0078D7; color: white; border: none; cursor: pointer; }
+  button:hover { background: #005fa3; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+  th { background: #0078D7; color: white; }
+  #struk { background: white; width: 300px; padding: 10px; margin: 20px auto; font-family: monospace; }
+  @media print {
+    body * { visibility: hidden; }
+    #struk, #struk * { visibility: visible; }
+    #struk { position: absolute; left: 0; top: 0; width: 80mm; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Kasir Jaya Sentosa Digital</h1>
+</header>
+
+<main>
+  <section>
+    <h2>Informasi Toko</h2>
+    <input id="namaToko" placeholder="Nama Toko" value="Jaya Sentosa Digital">
+    <input id="jenisUsaha" placeholder="Jenis Usaha" value="Toko Retail">
+    <input id="alamatToko" placeholder="Alamat Toko" value="Jl. Merdeka No.1, Jakarta">
+    <input id="teleponToko" placeholder="Nomor Telepon" value="0812-3456-7890">
+    <input id="admin" placeholder="Nama Admin" value="Admin 1">
+  </section>
+
+  <section>
+    <h2>Tambah Produk</h2>
+    <input id="namaProduk" placeholder="Nama Produk">
+    <input id="hargaProduk" type="number" placeholder="Harga (Rp)">
+    <input id="jumlahProduk" type="number" placeholder="Jumlah">
+    <button onclick="tambahProduk()">Tambah ke Daftar</button>
+  </section>
+</main>
+
+<section style="margin:20px;">
+  <h2>Daftar Belanja</h2>
+  <table id="tabelProduk">
+    <tr><th>Nama Produk</th><th>Harga</th><th>Qty</th><th>Subtotal</th></tr>
+  </table>
+  <h3 id="total">Total: Rp 0</h3>
+  <input id="bayar" type="number" placeholder="Uang Pembayaran">
+  <button onclick="hitungKembalian()">Hitung Kembalian</button>
+  <h3 id="kembalian"></h3>
+  <button onclick="cetakStruk()">Cetak / Simpan PDF</button>
+</section>
+
+<div id="struk" style="display:none;"></div>
+
+<script>
+let total = 0;
+let daftar = [];
+
+function tambahProduk() {
+  const nama = document.getElementById('namaProduk').value;
+  const harga = parseInt(document.getElementById('hargaProduk').value);
+  const qty = parseInt(document.getElementById('jumlahProduk').value);
+  if(!nama || !harga || !qty) return alert('Lengkapi data produk!');
+  
+  const subtotal = harga * qty;
+  daftar.push({nama, harga, qty, subtotal});
+  total += subtotal;
+  
+  const tabel = document.getElementById('tabelProduk');
+  const row = tabel.insertRow();
+  row.insertCell(0).innerText = nama;
+  row.insertCell(1).innerText = harga.toLocaleString();
+  row.insertCell(2).innerText = qty;
+  row.insertCell(3).innerText = subtotal.toLocaleString();
+  
+  document.getElementById('total').innerText = 'Total: Rp ' + total.toLocaleString();
+  document.getElementById('namaProduk').value = '';
+  document.getElementById('hargaProduk').value = '';
+  document.getElementById('jumlahProduk').value = '';
+}
+
+function hitungKembalian() {
+  const bayar = parseInt(document.getElementById('bayar').value);
+  if (!bayar || bayar < total) return alert('Uang tidak cukup!');
+  const kembali = bayar - total;
+  document.getElementById('kembalian').innerText = 'Kembalian: Rp ' + kembali.toLocaleString();
+}
+
+function cetakStruk() {
+  const t = new Date();
+  const strukDiv = document.getElementById('struk');
+  strukDiv.style.display = 'block';
+  
+  const toko = {
+    nama: document.getElementById('namaToko').value,
+    jenis: document.getElementById('jenisUsaha').value,
+    alamat: document.getElementById('alamatToko').value,
+    telp: document.getElementById('teleponToko').value,
+    admin: document.getElementById('admin').value
+  };
+
+  let html = `
+    <div style="text-align:center;">
+      <h3>${toko.nama}</h3>
+      <small>${toko.jenis}<br>${toko.alamat}<br>Telp: ${toko.telp}</small>
+      <hr>
+      <small>Tanggal: ${t.toLocaleDateString()} ${t.toLocaleTimeString()}<br>Admin: ${toko.admin}</small>
+      <hr>
+    </div>
+    <table style="width:100%; font-size:12px;">
+      <tr><th>Produk</th><th>Qty</th><th>Harga</th><th>Sub</th></tr>`;
+  daftar.forEach(p => {
+    html += `<tr>
+      <td>${p.nama}</td>
+      <td>${p.qty}</td>
+      <td>${p.harga.toLocaleString()}</td>
+      <td>${p.subtotal.toLocaleString()}</td>
+    </tr>`;
+  });
+  html += `</table><hr>
+    <b>Total: Rp ${total.toLocaleString()}</b><br>
+    <small>Terima kasih telah berbelanja!</small>
+  `;
+  
+  strukDiv.innerHTML = html;
+  window.print();
+}
+</script>
+
+</body>
+</html>
